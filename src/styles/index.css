@@ -15,7 +15,7 @@ body {
   font-family: var(--font-display);
   font-size: 16px;
   -webkit-font-smoothing: antialiased;
-  overflow-x: hidden;
+  overflow-x: clip; /* clip, not hidden: hidden makes body a scroll container and breaks the sticky nav */
 }
 
 body {
