@@ -13,7 +13,7 @@
  *    date clamps to 0 months (decay 1). `observed_at` is parsed with `new Date(str)`.
  * 4. artifactCount = items touching the category with prov > 0 (self-claims
  *    are not artifacts).
- * 5. total_xp has no decay and sums each item once overall (weight*prov*100),
+ * 5. total_xp has no decay and sums each item once overall: Math.round(weight*prov*100), an integer (COR-07),
  *    counting only items that touch at least one known category.
  * 6. Rounding is Math.round (half-up) everywhere; clamp after rounding.
  * 7. nodeState = best provenance among items listing the node
@@ -143,7 +143,8 @@ export function buildPlayer(
   let xp = 0;
   for (const ev of evidence) {
     if (categoriesOf(ev, cats).size === 0) continue;
-    xp += ev.weight * provFactor(ev.provenance) * 100;
+    // Each term is a whole number by definition (weight 1|2|3|5 × prov 0|0.6|1 × 100); round to kill float drift (COR-07).
+    xp += Math.round(ev.weight * provFactor(ev.provenance) * 100);
   }
   const ovr = Math.min(
     99,
