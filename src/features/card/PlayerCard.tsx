@@ -58,7 +58,7 @@ export function PlayerCard({ onStatClick = noop }: PlayerCardProps) {
             <h2 className="font-display text-2xl font-bold uppercase leading-tight tracking-wide text-text break-words">
               {player.name}
             </h2>
-            <p className="mt-0.5 text-sm text-text-muted">{player.title}</p>
+            <p className="mt-0.5 text-sm text-text">{player.title}</p>
             <p
               className="mt-2 inline-block rounded border border-border bg-surface px-2 py-0.5 font-mono text-xs uppercase tracking-wider text-corroborated"
               data-testid="archetype"

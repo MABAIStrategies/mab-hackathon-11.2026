@@ -1,7 +1,7 @@
 /* Player card frame. Colors come from the design tokens where one exists; tier metals are card-local. */
 .pc {
   --tier-a: #e0a070;
-  --tier-b: #8a5a2b;
+  --tier-b: #b07a45;
   --tier-ink: #0b0f1a;
   position: relative;
   width: 100%;
