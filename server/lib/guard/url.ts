@@ -219,6 +219,8 @@ export interface SafeFetchOptions {
   timeoutMs?: number;
   maxBytes?: number;
   maxRedirects?: number;
+  /** Shared deadline from the caller. When set, replaces the internal `timeoutMs` signal. */
+  signal?: AbortSignal;
 }
 
 async function readCapped(
@@ -274,13 +276,17 @@ export async function safeFetch(
     maxBytes = MAX_BODY_BYTES,
     maxRedirects = MAX_REDIRECTS,
   } = options;
-  const signal = AbortSignal.timeout(timeoutMs);
+  const signal = options.signal ?? AbortSignal.timeout(timeoutMs);
   let current: string | URL = rawUrl;
 
   try {
     for (let hop = 0; ; hop += 1) {
       const guarded = await guardUrl(current, deps, signal);
-      if (!guarded.ok) return { kind: "guard_rejected", reason: guarded.reason };
+      if (!guarded.ok) {
+        // A lookup that died because the deadline passed is a timeout, not a policy rejection.
+        if (guarded.reason === "dns_failed" && signal.aborted) return { kind: "failed", reason: "timeout" };
+        return { kind: "guard_rejected", reason: guarded.reason };
+      }
 
       const response = await deps.fetch(guarded.url.href, {
         method: "GET",

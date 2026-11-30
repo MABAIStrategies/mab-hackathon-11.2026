@@ -156,3 +156,35 @@ describe("truncateUtf8", () => {
     expect(out).toBe("éé");
   });
 });
+
+describe("fetchMeta: hostile input (fix round 1)", () => {
+  const payloads: [string, string][] = [
+    ["meta with a 200K attribute name", "<meta " + "a".repeat(200_000) + ">"],
+    ["title full of '<'", "<title>" + "<".repeat(200_000) + "</title>"],
+    ["repeated unclosed <title>", "<title>".repeat(30_000)],
+    ["repeated unclosed <meta", "<meta ".repeat(33_000)],
+  ];
+  it.each(payloads)("parses %s in under 250 ms", (_n, payload) => {
+    const t0 = performance.now();
+    parseHtmlMeta(payload);
+    expect(performance.now() - t0).toBeLessThan(250);
+  });
+
+  it("still parses normal head tags after the rewrite", () => {
+    expect(parseHtmlMeta('<HEAD><TITLE>Hi</TITLE><META NAME="Description" CONTENT="D"></HEAD>')).toEqual({
+      title: "Hi",
+      description: "D",
+    });
+  });
+
+  it("a never-settling DNS lookup yields resolved:false within the budget", async () => {
+    const deps = {
+      lookup: () => new Promise<never>(() => undefined),
+      fetch: (async () => html("x")) as typeof fetch,
+    };
+    const t0 = performance.now();
+    const meta = await fetchMeta("https://slow-dns.example/", deps, { timeoutMs: 50 });
+    expect(meta).toEqual({ title: "slow-dns.example", text: "", resolved: false });
+    expect(performance.now() - t0).toBeLessThan(1000);
+  });
+});
