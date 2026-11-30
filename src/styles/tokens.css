@@ -1,0 +1,28 @@
+/* Design tokens (COR-05). Dark-first, game-like. Tailwind 4 turns these into utilities
+   (bg-surface, text-verified, font-display, ...); `static` keeps every variable in the output. */
+@theme static {
+  /* Provenance accents */
+  --color-verified: #f5c451;
+  --color-corroborated: #4fd1e8;
+  --color-self-claimed: #64748b;
+  --color-locked: #1f2937;
+
+  /* Surfaces and text */
+  --color-bg: #0b0f1a;
+  --color-surface: #111827;
+  --color-surface-raised: #182033;
+  --color-border: #263248;
+  --color-text: #e5e9f2;
+  --color-text-muted: #94a3b8;
+  --color-accent: #f5c451;
+  --color-danger: #f87171;
+
+  /* Type */
+  --font-display: "Rajdhani", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  /* Shape and glow */
+  --radius-card: 0.75rem;
+  --shadow-glow-verified: 0 0 18px rgb(245 196 81 / 0.35);
+  --shadow-glow-corroborated: 0 0 18px rgb(79 209 232 / 0.3);
+}
